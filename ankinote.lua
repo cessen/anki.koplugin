@@ -173,20 +173,32 @@ function AnkiNote:get_definition()
 end
 
 function AnkiNote:build()
+    -- Cessen: I've modified this a bunch to give me the custom
+    -- formatting I want for my cards. Ideally this addon would
+    -- handle fields like Yomitan does, where you specify the contents
+    -- of each fields with sytnax like "{word} custom text {definition}".
+    -- But, alas, that is not the case.  And I'm too lazy to modify the
+    -- addon properly to do things that way.
+    -- The commented code below is the original code.
     local fields = {
-        [conf.word_field:get_value()] = self.popup_dict.word,
-        [conf.def_field:get_value()] = self:get_definition()
+        ["Prompt"] = self:get_word_context(),
+        ["Misc-Front"] = "(write)<br><span style=\"font-size:0.7em;\">" .. self:get_metadata() .. "</span>",
+        ["Answer"] = "<div><span style=\"font-size:2em\">" .. self.popup_dict.word .. "</span> []</div><div>" .. self:get_definition() .. "</div>"
     }
-    local optional_fields = {
-        [conf.context_field] = function() return self:get_word_context() end,
-        [conf.meta_field]    = function() return self:get_metadata() end,
-    }
-    for opt,fn in pairs(optional_fields) do
-        local field_name = opt:get_value()
-        if field_name then
-            fields[field_name] = fn()
-        end
-    end
+    -- local fields = {
+    --     [conf.word_field:get_value()] = self.popup_dict.word,
+    --     [conf.def_field:get_value()] = self:get_definition()
+    -- }
+    -- local optional_fields = {
+    --     [conf.context_field] = function() return self:get_word_context() end,
+    --     [conf.meta_field]    = function() return self:get_metadata() end,
+    -- }
+    -- for opt,fn in pairs(optional_fields) do
+    --     local field_name = opt:get_value()
+    --     if field_name then
+    --         fields[field_name] = fn()
+    --     end
+    -- end
     local note = {
         deckName = conf.deckName:get_value(),
         modelName = conf.modelName:get_value(),
